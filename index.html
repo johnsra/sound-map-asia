@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Asia Sound Map — 13-City Edition v5</title>
+<title>Asia Sound Map — 13-City Edition v6</title>
 <style>
   :root {
     --bg: #0e1116;
@@ -1100,6 +1100,98 @@
     margin-top: 3px;
   }
 
+
+  .cat-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .cat-bar-row {
+    display: grid;
+    grid-template-columns: 112px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .cat-bar-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .cat-bar-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .cat-bar-cnt {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--text);
+  }
+  .hl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0 14px;
+  }
+  .hl-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .hl-chip:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+  }
+  .hl-lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+  }
+  .hl-val {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .back-asia-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.14s ease;
+  }
+  .back-asia-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
   /* Utility */
   .muted { color: var(--text-muted); }
   .mono { font-family: var(--font-mono); }
@@ -1130,7 +1222,7 @@
       </div>
       <div>
         <div class="brand-title">Asia Sound Map</div>
-        <div class="brand-sub">13-City Edition v5 · Dec 2026</div>
+        <div class="brand-sub">13-City Edition v6 · Dec 2026</div>
       </div>
     </div>
     <nav class="nav-tabs" aria-label="Main views">
@@ -1290,7 +1382,7 @@
   </section>
 
   <footer class="footer-note">
-    <span>Asia Sound Map — 13-City Edition v5 · Grounded late-December 2026 venue verification</span>
+    <span>Asia Sound Map — 13-City Edition v6 · Grounded late-December 2026 venue verification</span>
     <span>100% self-contained single HTML · Zero external scripts, stylesheets, or font CDNs</span>
   </footer>
 </main>
@@ -1327,8 +1419,8 @@
 
   const state = {
     tab: "overview",
-    spotlightCityId: "seoul",
-    cityId: "seoul",
+    spotlightCityId: null,
+    cityId: "all",
     hoodFilter: "all",
     catFilter: "all",
     search: "",
@@ -1557,10 +1649,103 @@
   }
 
   function renderSpotlight() {
-    const c = cityById[state.spotlightCityId] || DATA.cities[0];
-    const m = c.meta;
     const card = document.getElementById("spotlightCard");
+    if (!state.spotlightCityId || !cityById[state.spotlightCityId]) {
+      const totalVenues = ALL_VENUES.length;
+      const totalExcl = DATA.cities.reduce((s, c) => s + c.meta.excludedCount, 0);
+      const catsOrder = ["indiebar", "live", "jazz", "listening", "hall"];
+      const catCounts = {};
+      catsOrder.forEach(k => catCounts[k] = 0);
+      ALL_VENUES.forEach(x => { if (catCounts[x.venue.cat] !== undefined) catCounts[x.venue.cat]++; });
+      const maxCat = Math.max(...Object.values(catCounts), 1);
+
+      const topOverall = [...DATA.cities].sort((a, b) => b.meta.overall - a.meta.overall || b.meta.venueCount - a.meta.venueCount)[0].meta;
+      const topNight = [...DATA.cities].sort((a, b) => b.meta.nightlife - a.meta.nightlife || b.meta.overall - a.meta.overall)[0].meta;
+      const bestValue = [...DATA.cities].sort((a, b) => a.meta.rentMid - b.meta.rentMid)[0].meta;
+      const mostActive = [...DATA.cities].sort((a, b) => b.meta.venueCount - a.meta.venueCount)[0].meta;
+
+      card.innerHTML = `
+        <div class="spotlight-header" style="margin-bottom:8px;">
+          <div>
+            <span class="region-pill"><span class="dot" style="background:var(--accent)"></span>East &amp; SE Asia Summary</span>
+            <div class="spotlight-city" style="font-size:24px;">All 13 Cities</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="mono" style="font-size:22px;font-weight:700;color:var(--accent);">${totalVenues}</div>
+            <div style="font-size:10.5px;color:var(--text-dim);text-transform:uppercase;">Active Venues</div>
+          </div>
+        </div>
+        <div class="spotlight-stats" style="grid-template-columns:repeat(3,1fr);margin:10px 0 12px;">
+          <div class="mini-stat" style="padding:8px 9px;">
+            <div class="mini-stat-label">Cities</div>
+            <div class="mini-stat-val">13</div>
+          </div>
+          <div class="mini-stat" style="padding:8px 9px;">
+            <div class="mini-stat-label">Active</div>
+            <div class="mini-stat-val">${totalVenues}</div>
+          </div>
+          <div class="mini-stat" style="padding:8px 9px;">
+            <div class="mini-stat-label">Excluded</div>
+            <div class="mini-stat-val" style="color:#f0a79a;">${totalExcl}</div>
+          </div>
+        </div>
+        <div class="eyebrow" style="margin-bottom:6px;">5-Category Breakdown</div>
+        <div class="cat-bar-list">
+          ${catsOrder.map(ck => {
+            const cm = DATA.cats[ck];
+            const cnt = catCounts[ck] || 0;
+            const pct = (cnt / maxCat * 100).toFixed(1);
+            return `<div class="cat-bar-row">
+              <span class="cat-bar-name"><span class="dot" style="background:${cm.color};width:7px;height:7px;"></span>${esc(cm.short)}</span>
+              <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${cm.color};"></div></div>
+              <span class="cat-bar-cnt">${cnt}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="eyebrow" style="margin:10px 0 6px;">Highlights</div>
+        <div class="hl-grid">
+          <button class="hl-chip" data-hl-city="${topOverall.id}">
+            <div class="hl-lbl">Highest Overall</div>
+            <div class="hl-val"><span class="dot" style="background:${topOverall.regionColor};width:7px;height:7px;"></span>${esc(topOverall.name)} · ${topOverall.overall}</div>
+          </button>
+          <button class="hl-chip" data-hl-city="${topNight.id}">
+            <div class="hl-lbl">Best Late-Night</div>
+            <div class="hl-val"><span class="dot" style="background:${topNight.regionColor};width:7px;height:7px;"></span>${esc(topNight.name)} · ${topNight.nightlife}</div>
+          </button>
+          <button class="hl-chip" data-hl-city="${bestValue.id}">
+            <div class="hl-lbl">Most Affordable</div>
+            <div class="hl-val"><span class="dot" style="background:${bestValue.regionColor};width:7px;height:7px;"></span>${esc(bestValue.name === "Ho Chi Minh City" ? "HCMC" : bestValue.name)} · $${bestValue.rentMid}</div>
+          </button>
+          <button class="hl-chip" data-hl-city="${mostActive.id}">
+            <div class="hl-lbl">Most Active</div>
+            <div class="hl-val"><span class="dot" style="background:${mostActive.regionColor};width:7px;height:7px;"></span>${esc(mostActive.name)} · ${mostActive.venueCount}</div>
+          </button>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:12px;">Click any city pin on the map to inspect its spotlight and jump in.</div>
+        <button class="btn-primary" id="exploreAllBtn">Explore All ${totalVenues} Venues →</button>
+      `;
+      card.querySelectorAll(".hl-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.spotlightCityId = btn.dataset.hlCity;
+          renderOverviewMap();
+          renderSpotlight();
+        });
+      });
+      document.getElementById("exploreAllBtn").addEventListener("click", () => {
+        state.cityId = "all";
+        state.hoodFilter = "all";
+        state.catFilter = "all";
+        state.search = "";
+        state.highlightedVenueId = null;
+        switchTab("explorer");
+      });
+      return;
+    }
+
+    const c = cityById[state.spotlightCityId];
+    const m = c.meta;
     card.innerHTML = `
+      <button class="back-asia-btn" id="backToAsiaBtn">← All Asia</button>
       <div class="spotlight-header">
         <div>
           <span class="region-pill"><span class="dot" style="background:${m.regionColor}"></span>${esc(m.region)} · ${esc(m.country)}</span>
@@ -1601,6 +1786,11 @@
       </div>
       <button class="btn-primary" id="spotlightExploreBtn">Explore ${esc(m.name)} (${m.venueCount} venues) →</button>
     `;
+    document.getElementById("backToAsiaBtn").addEventListener("click", () => {
+      state.spotlightCityId = null;
+      renderOverviewMap();
+      renderSpotlight();
+    });
     document.getElementById("spotlightExploreBtn").addEventListener("click", () => jumpToCity(m.id));
   }
 
