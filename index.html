@@ -2030,6 +2030,35 @@
       aspect-ratio: auto;
     }
   }
+  .asia-map-card {
+    background: radial-gradient(ellipse at 65% 35%, #162130 0%, #0e131b 70%) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .asia-map-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px !important;
+    min-height: 0;
+  }
+  .asia-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px !important;
+    padding: 8px 14px !important;
+    border-top: 1px solid var(--border) !important;
+    background: rgba(14, 17, 22, 0.65) !important;
+    font-size: 11.5px !important;
+    color: var(--text-muted);
+  }
 </style>
 </head>
 <body>
@@ -2063,12 +2092,12 @@
   <!-- VIEW 1: OVERVIEW -->
   <section id="view-overview" class="view active">
     <div class="overview-grid" style="margin-top:2px;">
-      <div class="map-shell">
+      <div class="map-shell asia-map-card">
         <button type="button" class="ov-float-back" id="ovBackAsiaBtn">← All Asia</button>
-        <div class="ov-map-svg-wrap">
+        <div class="ov-map-svg-wrap asia-map-wrap">
           <svg id="asiaMapSvg" viewBox="0 15 860 520" preserveAspectRatio="xMidYMid meet" aria-label="Interactive map of 12 Asian music cities"></svg>
         </div>
-        <div class="map-legend" id="ovMapLegend">
+        <div class="map-legend asia-map-legend" id="ovMapLegend">
           <span class="legend-item"><span class="dot" style="background:var(--reg-ea)"></span>East Asia (6)</span>
           <span class="legend-item"><span class="dot" style="background:var(--reg-sea)"></span>Southeast Asia (6)</span>
           <span class="legend-item" style="margin-left:auto;color:var(--text-dim);">Click any pin to inspect</span>
@@ -2118,11 +2147,11 @@
       </div>
 
       <div class="explorer-atlas-col mobile-hidden" id="explorerAtlasCol">
-        <div class="atlas-box">
-          <div class="atlas-svg-wrap">
+        <div class="atlas-box asia-map-card">
+          <div class="atlas-svg-wrap asia-map-wrap">
             <svg id="cityMiniMap" viewBox="0 15 860 520" preserveAspectRatio="xMidYMid meet" aria-label="Interactive stylized city transit atlas map"></svg>
           </div>
-          <div class="atlas-legend" id="atlasLegend"></div>
+          <div class="atlas-legend asia-map-legend" id="atlasLegend"></div>
         </div>
       </div>
     </div>
@@ -2557,6 +2586,23 @@
     }).join("");
   }
 
+  function renderAllAsiaSvgInto(svg, opts) {
+    if (!svg) return;
+    svg.setAttribute("viewBox", "0 15 860 520");
+    const grid = [];
+    for (let x = 120; x < 900; x += 120) {
+      grid.push(`<line x1="${x}" y1="0" x2="${x}" y2="560" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>`);
+    }
+    for (let y = 80; y < 560; y += 80) {
+      grid.push(`<line x1="0" y1="${y}" x2="900" y2="${y}" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>`);
+    }
+    const land = asiaLandPaths().map(d =>
+      `<path d="${d}" fill="#192331" stroke="#2c3b52" stroke-width="1.2" stroke-linejoin="round"/>`
+    ).join("");
+    const pins = renderUnifiedAsiaPins(opts);
+    svg.innerHTML = grid.join("") + land + pins;
+  }
+
   function renderOverviewMap() {
     hideTooltip();
     const svg = document.getElementById("asiaMapSvg");
@@ -2616,26 +2662,11 @@
         btn.addEventListener("click", () => toggleOverviewCategory(btn.dataset.ovLegCat));
       });
     }
-    svg.setAttribute("viewBox", "0 0 900 560");
-    const grid = [];
-    for (let x = 120; x < 900; x += 120) {
-      grid.push(`<line x1="${x}" y1="0" x2="${x}" y2="560" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>`);
-    }
-    for (let y = 80; y < 560; y += 80) {
-      grid.push(`<line x1="0" y1="${y}" x2="900" y2="${y}" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>`);
-    }
-    if (svg) svg.setAttribute("viewBox", "0 15 860 520");
-    const land = asiaLandPaths().map(d =>
-      `<path d="${d}" fill="#192331" stroke="#2c3b52" stroke-width="1.2" stroke-linejoin="round"/>`
-    ).join("");
-
-    const pins = renderUnifiedAsiaPins({
+    renderAllAsiaSvgInto(svg, {
       activeCats: ovCatAll !== "all" ? new Set([ovCatAll]) : new Set(),
       selectedCityId: state.spotlightCityId,
       dataAttr: "data-city"
     });
-
-    svg.innerHTML = grid.join("") + land + pins;
 
     svg.querySelectorAll(".city-pin").forEach(el => {
       const cid = el.dataset.city;
@@ -3354,21 +3385,14 @@
     const svg = document.getElementById("cityMiniMap");
         renderAtlasLegend();
     if (state.selectedCities.size !== 1) {
-      if (svg) svg.setAttribute("viewBox", "0 15 860 520");
       const filtered = getFilteredEntries();
       const cntByCity = {};
       filtered.forEach(x => { cntByCity[x.city.meta.id] = (cntByCity[x.city.meta.id] || 0) + 1; });
-      svg.setAttribute("viewBox", "0 0 900 560");
-
-      const land = asiaLandPaths().map(d =>
-        `<path d="${d}" fill="#192331" stroke="#2c3b52" stroke-width="1.6" stroke-linejoin="round"/>`
-      ).join("");
-      const pins = renderUnifiedAsiaPins({
+      renderAllAsiaSvgInto(svg, {
         activeCats: state.selectedCategories,
         selectedCitiesSet: state.selectedCities,
         dataAttr: "data-mini-city"
       });
-      svg.innerHTML = land + pins;
       svg.querySelectorAll(".city-pin").forEach(el => {
         const cid = el.dataset.miniCity;
         const m = cityById[cid].meta;
