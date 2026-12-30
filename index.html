@@ -1675,12 +1675,11 @@
       order: 2;
     }
     .ep-scroll-row {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      white-space: nowrap;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding-bottom: 2px;
+      flex-wrap: wrap;
+      overflow-x: visible;
+      white-space: normal;
+      gap: 5px;
+      padding-bottom: 0;
     }
     .ep-scroll-row::-webkit-scrollbar { display: none; }
     .ep-scroll-row > button, .ep-scroll-row > div { flex: 0 0 auto; }
@@ -1733,13 +1732,12 @@
       grid-template-columns: 1fr;
     }
     .sort-bar {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      white-space: nowrap;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      overflow-x: visible;
+      white-space: normal;
       width: 100%;
-      padding-bottom: 2px;
+      gap: 5px;
+      padding-bottom: 0;
     }
     .sort-bar::-webkit-scrollbar { display: none; }
     .sort-bar > * { flex: 0 0 auto; }
@@ -2059,6 +2057,150 @@
     font-size: 11.5px !important;
     color: var(--text-muted);
   }
+  /* 4-step spotlight walkthrough tour */
+  .tour-replay-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    caret-color: transparent;
+    user-select: none;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+  .tour-replay-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(212, 149, 83, 0.12);
+  }
+  .tour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    caret-color: transparent;
+    user-select: none;
+  }
+  .tour-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .tour-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 10, 15, 0.62);
+    cursor: pointer;
+  }
+  .tour-spotlight {
+    position: fixed;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 9999px rgba(7, 10, 15, 0.68), 0 0 24px rgba(212, 149, 83, 0.45);
+    pointer-events: none;
+    transition: top 0.24s ease, left 0.24s ease, width 0.24s ease, height 0.24s ease;
+  }
+  .tour-card {
+    position: fixed;
+    width: min(320px, calc(100vw - 24px));
+    background: #141a23;
+    border: 1px solid rgba(212, 149, 83, 0.5);
+    border-radius: 12px;
+    padding: 14px 15px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58);
+    color: var(--text);
+    z-index: 262;
+    caret-color: transparent;
+    user-select: none;
+    transition: top 0.22s ease, left 0.22s ease;
+  }
+  .tour-step-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .tour-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tour-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    transition: width 0.18s ease, background 0.18s ease;
+  }
+  .tour-dot.active {
+    width: 16px;
+    background: var(--accent);
+  }
+  .tour-skip-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 2px 4px;
+    caret-color: transparent;
+    user-select: none;
+  }
+  .tour-skip-btn:hover { color: var(--text); }
+  .tour-title {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .tour-body {
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .tour-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .tour-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    caret-color: transparent;
+    user-select: none;
+  }
+  .tour-btn:hover { color: var(--text); border-color: #465368; }
+  .tour-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e1116;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tour-overlay,
+    .tour-spotlight,
+    .tour-card,
+    .tour-dot {
+      transition: none !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2084,6 +2226,7 @@
       <button class="nav-tab" data-tab="explorer">City Explorer <span class="tab-count">368</span></button>
       <button class="nav-tab" data-tab="compare">Compare Cities <span class="tab-count">12</span></button>
       <button class="nav-tab" data-tab="shortlist">Saved <span class="tab-count" id="navShortlistCount">0</span></button>
+      <button type="button" class="tour-replay-btn" id="tourReplayBtn" aria-label="Replay tour" title="Quick tour">?</button>
     </nav>
   </div>
 </header>
@@ -2259,6 +2402,23 @@
 <div class="map-tooltip" id="mapTooltip"></div>
 <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
 <div class="toast" id="toast"></div>
+<div class="tour-overlay" id="tourOverlay" role="dialog" aria-modal="true" aria-label="Quick guide">
+  <div class="tour-backdrop" id="tourBackdrop"></div>
+  <div class="tour-spotlight" id="tourSpotlight"></div>
+  <div class="tour-card" id="tourCard">
+    <div class="tour-step-row">
+      <div class="tour-dots" id="tourDots"></div>
+      <button type="button" class="tour-skip-btn" id="tourSkipBtn">Skip</button>
+    </div>
+    <div class="tour-title" id="tourTitle"></div>
+    <div class="tour-body" id="tourBody"></div>
+    <div class="tour-actions">
+      <button type="button" class="tour-btn" id="tourBackBtn">Back</button>
+      <button type="button" class="tour-btn primary" id="tourNextBtn">Next</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (() => {
@@ -4042,6 +4202,128 @@
   renderOverviewMap();
   renderSpotlight();
   renderRegionIndex();
+  // 4-step first-time spotlight walkthrough tour
+  const TOUR_KEY = "sound_map_asia_tour_done_v1";
+  const TOUR_STEPS = [
+    {
+      tab: "overview",
+      selector: "#view-overview .asia-map-card",
+      title: "Explore the Asia Map",
+      body: "Tap any city circle or name to zoom in, or tap a category below to filter."
+    },
+    {
+      tab: "explorer",
+      selector: ".explorer-panel",
+      title: "Multi-Select Filters",
+      body: "Combine multiple cities, neighborhoods, and categories together."
+    },
+    {
+      tab: "explorer",
+      selector: "#venueGrid .venue-card",
+      title: "Interactive Venue Cards",
+      body: "Tap any tag to filter, star places to save them, or tap ↗ for Google Maps."
+    },
+    {
+      tab: "overview",
+      selector: "nav.nav-tabs",
+      title: "Compare & Saved",
+      body: "Sort all 12 cities by score or rent, and view your saved list anytime."
+    }
+  ];
+  let tourIndex = -1;
+  function loadTourDone() {
+    try { return window.localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return true; }
+  }
+  function saveTourDone() {
+    try { window.localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
+  }
+  function clampTourCard(targetRect, cardW, cardH) {
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const pad = 12;
+    let left = targetRect.left + (targetRect.width - cardW) / 2;
+    let top = targetRect.bottom + 14;
+    if (top + cardH > vh - pad) top = targetRect.top - cardH - 14;
+    if (top < pad) top = pad;
+    left = Math.max(pad, Math.min(vw - cardW - pad, left));
+    top = Math.max(pad, Math.min(vh - cardH - pad, top));
+    return { left: Math.round(left), top: Math.round(top) };
+  }
+  function positionTour() {
+    if (tourIndex < 0) return;
+    const step = TOUR_STEPS[tourIndex];
+    const spot = document.getElementById("tourSpotlight");
+    const card = document.getElementById("tourCard");
+    if (!spot || !card) return;
+    const target = document.querySelector(step.selector);
+    const rect = target ? target.getBoundingClientRect() : { left: 24, top: 80, width: 280, height: 120, bottom: 200 };
+    const sp = 6;
+    spot.style.left = Math.max(4, Math.round(rect.left - sp)) + "px";
+    spot.style.top = Math.max(4, Math.round(rect.top - sp)) + "px";
+    spot.style.width = Math.max(32, Math.round(rect.width + sp * 2)) + "px";
+    spot.style.height = Math.max(24, Math.round(rect.height + sp * 2)) + "px";
+    const cardW = Math.min(320, (window.innerWidth || 1280) - 24);
+    const cardH = 165;
+    const pos = clampTourCard(rect, cardW, cardH);
+    card.style.left = pos.left + "px";
+    card.style.top = pos.top + "px";
+  }
+  function renderTourStep() {
+    const ov = document.getElementById("tourOverlay");
+    if (!ov || tourIndex < 0) return;
+    const step = TOUR_STEPS[tourIndex];
+    hideTooltip();
+    if (state.tab !== step.tab) switchTab(step.tab);
+    const target = document.querySelector(step.selector);
+    if (target && typeof target.scrollIntoView === "function") {
+      try { target.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    }
+    document.getElementById("tourTitle").textContent = step.title;
+    document.getElementById("tourBody").textContent = step.body;
+    document.getElementById("tourBackBtn").style.display = tourIndex === 0 ? "none" : "inline-flex";
+    document.getElementById("tourNextBtn").textContent = tourIndex === TOUR_STEPS.length - 1 ? "Done" : "Next";
+    document.getElementById("tourDots").innerHTML = TOUR_STEPS.map((_, i) =>
+      `<span class="tour-dot ${i === tourIndex ? "active" : ""}"></span>`
+    ).join("");
+    ov.classList.add("is-open");
+    positionTour();
+    setTimeout(positionTour, 260);
+  }
+  function startTour(startAt = 0) {
+    tourIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, startAt));
+    renderTourStep();
+  }
+  function closeTour() {
+    tourIndex = -1;
+    saveTourDone();
+    hideTooltip();
+    const ov = document.getElementById("tourOverlay");
+    if (ov) ov.classList.remove("is-open");
+  }
+  const replayBtn = document.getElementById("tourReplayBtn");
+  if (replayBtn) replayBtn.addEventListener("click", () => startTour(0));
+  const skipBtn = document.getElementById("tourSkipBtn");
+  if (skipBtn) skipBtn.addEventListener("click", closeTour);
+  const backdropEl = document.getElementById("tourBackdrop");
+  if (backdropEl) backdropEl.addEventListener("click", closeTour);
+  const backBtn = document.getElementById("tourBackBtn");
+  if (backBtn) backBtn.addEventListener("click", () => {
+    if (tourIndex > 0) { tourIndex--; renderTourStep(); }
+  });
+  const nextBtn = document.getElementById("tourNextBtn");
+  if (nextBtn) nextBtn.addEventListener("click", () => {
+    if (tourIndex < TOUR_STEPS.length - 1) { tourIndex++; renderTourStep(); }
+    else closeTour();
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && tourIndex >= 0) closeTour();
+  });
+  window.addEventListener("resize", () => { if (tourIndex >= 0) positionTour(); });
+  window.addEventListener("scroll", () => { if (tourIndex >= 0) positionTour(); }, { passive: true });
+  if (!loadTourDone()) {
+    setTimeout(() => startTour(0), 420);
+  }
+
 })();
 </script>
 </body>
