@@ -2358,9 +2358,9 @@
   <section id="view-compare" class="view">
     <div class="compare-top" style="margin-top:4px;">
       <div class="card">
-        <div class="chart-title">2×2 Positioning Map</div>
-        <div class="chart-sub">Nightlife Intensity (0–100) vs. Median 1-Month Furnished Rent (USD)</div>
-        <svg id="positioningSvg" viewBox="0 0 600 390" width="100%" style="display:block;height:auto;" aria-label="2x2 city positioning scatter plot"></svg>
+        <div class="chart-title">Positioning Map</div>
+        <div class="chart-sub">Nightlife Intensity (0–100) vs. Value Score (0–100)</div>
+        <svg id="positioningSvg" viewBox="0 0 600 390" width="100%" style="display:block;height:auto;" aria-label="City positioning scatter plot"></svg>
       </div>
       <div class="card">
         <div class="chart-title">Dec 2026 Furnished 1-Month Rent Range (USD)</div>
@@ -3803,52 +3803,52 @@
     const svg = document.getElementById("positioningSvg");
     if (svg) svg.classList.remove("has-hover");
     const W = 600, H = 390, padL = 52, padR = 24, padT = 26, padB = 46;
-    const xMin = 200, xMax = 2800; // Tightened around actual $440–$2650 median monthly USD rent
-    const yMin = 72, yMax = 100;   // Tightened around actual 76–97 nightlife intensity
+    const xMin = 50, xMax = 100;   // Tightened around actual 54–97 Value scores
+    const yMin = 72, yMax = 100;   // Tightened around actual 76–97 Nightlife intensity
     const X = val => padL + (Math.max(xMin, Math.min(xMax, val)) - xMin) / (xMax - xMin) * (W - padL - padR);
     const Y = val => padT + (1 - (Math.max(yMin, Math.min(yMax, val)) - yMin) / (yMax - yMin)) * (H - padT - padB);
 
-    const midX = X(1350);
+    const midX = X(80);
     const midY = Y(84);
 
     let out = `
       <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="#10151d" stroke="#262f3d"/>
       <line x1="${midX}" y1="${padT}" x2="${midX}" y2="${H - padB}" stroke="#354155" stroke-dasharray="4 4"/>
       <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="#354155" stroke-dasharray="4 4"/>
-      <text x="${padL + 10}" y="${padT + 18}" fill="#34d399" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.8">LATE-NIGHT VALUE</text>
-      <text x="${W - padR - 10}" y="${padT + 18}" text-anchor="end" fill="#e07a5f" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.8">PREMIER NIGHTLIFE</text>
-      <text x="${padL + 10}" y="${H - padB - 10}" fill="#9da6b5" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.7">RELAXED BUDGET</text>
-      <text x="${W - padR - 10}" y="${H - padB - 10}" text-anchor="end" fill="#a78bfa" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.7">QUIET BOUTIQUE</text>
+      <text x="${padL + 10}" y="${padT + 18}" fill="#e07a5f" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.8">Lively &amp; Pricier</text>
+      <text x="${W - padR - 10}" y="${padT + 18}" text-anchor="end" fill="#34d399" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.85">Lively &amp; Affordable</text>
+      <text x="${padL + 10}" y="${H - padB - 10}" fill="#a78bfa" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.7">Mellow &amp; Pricier</text>
+      <text x="${W - padR - 10}" y="${H - padB - 10}" text-anchor="end" fill="#9da6b5" font-size="10.5" font-family="ui-monospace, monospace" opacity="0.75">Mellow &amp; Affordable</text>
     `;
 
-    [500, 1000, 1500, 2000, 2500].forEach(t => {
-      out += `<text x="${X(t)}" y="${H - padB + 18}" text-anchor="middle" fill="#707b8c" font-size="10" font-family="ui-monospace, monospace">$${t}</text>`;
+    [50, 60, 70, 80, 90, 100].forEach(t => {
+      out += `<text x="${X(t)}" y="${H - padB + 18}" text-anchor="middle" fill="#707b8c" font-size="10" font-family="ui-monospace, monospace">${t}</text>`;
     });
     [75, 80, 85, 90, 95, 100].forEach(t => {
       out += `<text x="${padL - 8}" y="${Y(t) + 3}" text-anchor="end" fill="#707b8c" font-size="10" font-family="ui-monospace, monospace">${t}</text>`;
     });
-    out += `<text x="${(padL + W - padR)/2}" y="${H - 10}" text-anchor="middle" fill="#9da6b5" font-size="11">Median Furnished 1-Month Rent (USD)</text>`;
+    out += `<text x="${(padL + W - padR)/2}" y="${H - 10}" text-anchor="middle" fill="#9da6b5" font-size="11">Value Score (0–100)</text>`;
     out += `<text x="15" y="${(padT + H - padB)/2}" text-anchor="middle" fill="#9da6b5" font-size="11" transform="rotate(-90 15 ${(padT + H - padB)/2})">Nightlife Intensity Score</text>`;
 
-    // Collision-free directional label offsets (true dots are NEVER moved!)
+    // Collision-free directional label offsets (true Value × Nightlife dots are NEVER moved!)
     const nudges = {
-      seoul: [0, -13, "middle"],
-      tokyo: [-12, 4, "end"],
-      osaka: [-12, -8, "end"],
-      bangkok: [-13, -10, "end"],
-      chiang_mai: [12, 4, "start"],
-      singapore: [-12, 4, "end"],
-      taipei: [12, 4, "start"],
-      kl: [6, -28, "middle"],
-      fukuoka: [-6, 28, "middle"],
-      hcmc: [-12, -22, "end"],
-      jakarta: [14, 18, "start"],
-      busan: [12, 4, "start"],
+      singapore:  [12, 4, "start"],
+      tokyo:      [12, 4, "start"],
+      seoul:      [0, -13, "middle"],
+      osaka:      [12, 4, "start"],
+      taipei:     [-12, 4, "end"],
+      bangkok:    [0, -13, "middle"],
+      jakarta:    [-14, 18, "end"],
+      busan:      [-12, 4, "end"],
+      kl:         [-6, -24, "middle"],
+      fukuoka:    [-4, 28, "middle"],
+      hcmc:       [24, -18, "end"],
+      chiang_mai: [-12, 4, "end"],
     };
 
     DATA.cities.forEach(c => {
       const m = c.meta;
-      const cx = X(m.rentMid);
+      const cx = X(m.value);
       const cy = Y(m.nightlife);
       const [dx, dy, anch] = nudges[m.id] || [0, -12, "middle"];
       const tx = cx + dx;
@@ -3881,7 +3881,7 @@
         svg.classList.add("has-hover");
         svg.querySelectorAll(".pos-dot.is-hovered").forEach(n => n.classList.remove("is-hovered"));
         el.classList.add("is-hovered");
-        showTooltip(e, m.name, `Nightlife ${m.nightlife} · Median $${m.rentMid}/mo`);
+        showTooltip(e, m.name, `Value ${m.value} · Nightlife ${m.nightlife} · Overall ${overallScore(m)} · Median $${m.rentMid}/mo`);
       };
       el.addEventListener("mouseenter", onEnter);
       el.addEventListener("pointerenter", e => {
