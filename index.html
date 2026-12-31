@@ -2511,7 +2511,8 @@
     showTransit: true,
     mobileExplorerView: "list",
     showExcluded: false,
-    shortlist: new Set()
+    shortlist: new Set(),
+    tourOriginTab: null
   };
 
   const hoodKey = (cid, hid) => `${cid}::${hid}`;
@@ -4344,15 +4345,23 @@
     setTimeout(positionTour, 260);
   }
   function startTour(startAt = 0) {
+    if (tourIndex < 0) state.tourOriginTab = state.tab || "overview";
     tourIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, startAt));
     renderTourStep();
   }
   function closeTour() {
+    const originTab = state.tourOriginTab || "overview";
+    state.tourOriginTab = null;
     tourIndex = -1;
     saveTourDone();
     hideTooltip();
     const ov = document.getElementById("tourOverlay");
     if (ov) ov.classList.remove("is-open");
+    if (state.tab !== originTab) switchTab(originTab);
+    try {
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    } catch (e) {}
   }
   const replayBtn = document.getElementById("tourReplayBtn");
   if (replayBtn) replayBtn.addEventListener("click", () => startTour(0));
