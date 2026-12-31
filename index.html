@@ -1426,6 +1426,7 @@
     .nav-tabs { flex-wrap: nowrap; gap: 4px; }
     .nav-tab { padding: 6px 11px; font-size: 12.5px; }
   }
+  .header-mobile-actions,
   .header-mobile-shortlist {
     display: none;
   }
@@ -1434,9 +1435,19 @@
       padding: 10px 14px 8px;
       gap: 8px;
     }
+    .brand { gap: 8px; min-width: 0; }
     .brand-sub { display: none; }
-    .brand-title { font-size: 16.5px; }
+    .brand-title { font-size: 16px; white-space: nowrap; }
     .brand-mark { width: 28px; height: 28px; }
+    .header-mobile-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .header-desktop-tour {
+      display: none !important;
+    }
     .header-mobile-shortlist {
       display: inline-flex;
       align-items: center;
@@ -1471,6 +1482,15 @@
     .nav-tab[data-tab="shortlist"] {
       display: none;
     }
+    .nav-tab {
+      white-space: nowrap;
+      gap: 4px;
+    }
+  }
+  @media (max-width: 420px) {
+    .header-inner { padding: 9px 12px 7px; gap: 6px; }
+    .nav-tab { padding: 6px 4px; font-size: 11px; gap: 3px; }
+    .nav-tab .tab-count { font-size: 9.5px; padding: 1px 4px; }
   }
 
   /* Safe-area Back-to-Top */
@@ -2266,13 +2286,16 @@
         <div class="brand-sub">Live Music · Jazz · Listening Bars</div>
       </div>
     </div>
-    <button type="button" class="header-mobile-shortlist" id="mobileShortlistBtn" aria-label="Saved venues" title="Saved (starred) venues">★ <span id="mobileShortlistCount">0</span></button>
+    <div class="header-mobile-actions">
+      <button type="button" class="tour-replay-btn header-mobile-tour" id="mobileTourReplayBtn" aria-label="Replay tour" title="Quick tour">?</button>
+      <button type="button" class="header-mobile-shortlist" id="mobileShortlistBtn" aria-label="Saved venues" title="Saved (starred) venues">★ <span id="mobileShortlistCount">0</span></button>
+    </div>
     <nav class="nav-tabs" aria-label="Main views">
       <button class="nav-tab active" data-tab="overview">Overview</button>
       <button class="nav-tab" data-tab="explorer">City Explorer <span class="tab-count">368</span></button>
       <button class="nav-tab" data-tab="compare">Compare Cities <span class="tab-count">12</span></button>
       <button class="nav-tab" data-tab="shortlist">Saved <span class="tab-count" id="navShortlistCount">0</span></button>
-      <button type="button" class="tour-replay-btn" id="tourReplayBtn" aria-label="Replay tour" title="Quick tour">?</button>
+      <button type="button" class="tour-replay-btn header-desktop-tour" id="tourReplayBtn" aria-label="Replay tour" title="Quick tour">?</button>
     </nav>
   </div>
 </header>
@@ -4365,6 +4388,8 @@
   }
   const replayBtn = document.getElementById("tourReplayBtn");
   if (replayBtn) replayBtn.addEventListener("click", () => startTour(0));
+  const mobileReplayBtn = document.getElementById("mobileTourReplayBtn");
+  if (mobileReplayBtn) mobileReplayBtn.addEventListener("click", () => startTour(0));
   const skipBtn = document.getElementById("tourSkipBtn");
   if (skipBtn) skipBtn.addEventListener("click", closeTour);
   const backdropEl = document.getElementById("tourBackdrop");
